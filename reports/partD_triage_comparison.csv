@@ -1,0 +1,3 @@
+Prompt,Accuracy,Invalid Count,Invalid Rate
+Zero-shot,1.0,0,0.0
+Few-shot,1.0,0,0.0

@@ -1,0 +1,2 @@
+Best threshold: 0.3
+Combined correct behaviour: 0.8750
