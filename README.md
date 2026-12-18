@@ -141,7 +141,7 @@ The `reports/` directory contains project documentation, model evaluation result
 - Part A: Data Foundation and Statistical Audit — Completed
 - Part B: Predictive Modelling — Completed
 - Part C: Customer and Restaurant Segmentation — Completed
-- Part D: Intelligent Customer Support Assistant — In Progress
+- Part D: Intelligent Customer Support Assistant — Completed
 - Part E: Serving, MLOps and Responsible AI — Pending
 ## Author
 
