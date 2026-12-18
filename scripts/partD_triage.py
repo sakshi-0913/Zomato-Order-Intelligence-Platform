@@ -1,16 +1,24 @@
+
 from pathlib import Path
 import json
+import re
+
 import pandas as pd
+import torch
+
+from transformers import AutoTokenizer, AutoModelForCausalLM
 
 from sklearn.metrics import (
     accuracy_score,
     confusion_matrix,
     classification_report,
+    precision_recall_fscore_support,
 )
 
-# --------------------------------------------------
-# 1. PROJECT PATHS
-# --------------------------------------------------
+
+# ==================================================
+# 1. PROJECT PATHS AND CONFIGURATION
+# ==================================================
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -22,10 +30,13 @@ FEW_SHOT_PATH = ROOT / "prompts" / "triage_few_shot.txt"
 REPORTS_PATH = ROOT / "reports"
 REPORTS_PATH.mkdir(parents=True, exist_ok=True)
 
+MODEL_NAME = "Qwen/Qwen2.5-0.5B-Instruct"
+MAX_NEW_TOKENS = 60
 
-# --------------------------------------------------
+
+# ==================================================
 # 2. ALLOWED CATEGORIES
-# --------------------------------------------------
+# ==================================================
 
 LABELS = [
     "refund",
@@ -37,21 +48,22 @@ LABELS = [
 ]
 
 
-# --------------------------------------------------
+# ==================================================
 # 3. LOAD DATASET
-# --------------------------------------------------
+# ==================================================
 
 tickets = pd.read_csv(TICKETS_PATH)
 
 required_columns = {"ticket_id", "text", "category"}
 
 assert required_columns.issubset(tickets.columns)
-
 assert tickets["category"].isin(LABELS).all()
-
 assert tickets["text"].notna().all()
 
-evaluation_tickets = tickets.sample(n=100, random_state=42).copy()
+evaluation_tickets = tickets.sample(
+    n=100,
+    random_state=42
+).copy()
 
 print("\nTicket dataset loaded successfully.")
 print("Total tickets:", len(tickets))
@@ -59,9 +71,9 @@ print("Evaluation tickets:", len(evaluation_tickets))
 print("Evaluation random state: 42")
 
 
-# --------------------------------------------------
+# ==================================================
 # 4. FEW-SHOT EXAMPLE VERIFICATION
-# --------------------------------------------------
+# ==================================================
 
 few_shot_examples = [
     "My order was cancelled but I have not received my money back.",
@@ -72,193 +84,164 @@ few_shot_examples = [
     "I cannot log in to my account after changing my phone number.",
 ]
 
-evaluation_texts = set(evaluation_tickets["text"].astype(str))
+evaluation_texts = set(
+    evaluation_tickets["text"].astype(str)
+)
 
 assert len(few_shot_examples) == 6
 assert len(set(few_shot_examples)) == 6
 
-overlaps = [example for example in few_shot_examples if example in evaluation_texts]
+overlaps = [
+    example
+    for example in few_shot_examples
+    if example in evaluation_texts
+]
 
-assert (
-    len(overlaps) == 0
-), f"Few-shot examples overlap with evaluation tickets: {overlaps}"
+assert len(overlaps) == 0, (
+    f"Few-shot examples overlap with evaluation tickets: {overlaps}"
+)
 
 print("\nFew-shot example overlap:", len(overlaps))
 print("Available categories:", sorted(tickets["category"].unique()))
 
 
-# --------------------------------------------------
-# 5. DETERMINISTIC KEYWORD RULES
-# --------------------------------------------------
+# ==================================================
+# 5. LOAD PROMPTS
+# ==================================================
+
+zero_shot_prompt = ZERO_SHOT_PATH.read_text(
+    encoding="utf-8"
+)
+
+few_shot_prompt = FEW_SHOT_PATH.read_text(
+    encoding="utf-8"
+)
+
+assert "{ticket_text}" in zero_shot_prompt
+assert "{ticket_text}" in few_shot_prompt
+
+print("\nZero-shot and few-shot prompts loaded.")
 
 
-KEYWORD_RULES = {
-    "refund": [
-        "refund",
-        "money back",
-        "not received my money",
-        "reimbursement",
-        "cancelled",
-        "canceled",
-        "refund not received",
-        "money not returned",
-    ],
-    "wrong_item": [
-        "wrong item",
-        "wrong order",
-        "received a different",
-        "incorrect item",
-        "missing item",
-        "wrong food",
-        "ordered a veg",
-        "received a chicken",
-        "item is missing",
-        "items are missing",
-        "missing from my bag",
-        "half of the items",
-        "someone else's food",
-        "different food",
-        "wrong dish",
-    ],
-    "food_quality": [
-        "spoiled",
-        "bad smell",
-        "rotten",
-        "stale",
-        "food quality",
-        "cold food",
-        "undercooked",
-        "tasteless",
-        "food was bad",
-        "tasted bad",
-        "smelled off",
-        "hair in my food",
-        "found a hair",
-        "very oily",
-        "poor quality food",
-        "bad taste",
-        "food smells",
-    ],
-    "payment_failure": [
-        "payment failed",
-        "money was deducted",
-        "amount deducted",
-        "order was not placed",
-        "payment unsuccessful",
-        "charged but",
-        "transaction failed",
-        "card declined",
-        "amount debited",
-        "charged two times",
-        "charged twice",
-        "wallet balance deducted",
-        "wallet deducted",
-        "double charged",
-        "payment declined",
-        "debited without order",
-    ],
-    "delivery_delay": [
-        "late",
-        "delayed",
-        "not arrived",
-        "delivery person",
-        "not delivered",
-        "taking too long",
-        "waiting for my order",
-        "rider has not reached",
-        "rider not reached",
-        "arrived after an hour",
-        "food arrived after an hour",
-        "delivery time keeps increasing",
-        "delivery is late",
-        "order is delayed",
-        "rider has not arrived",
-    ],
-    "account": [
-        "cannot log in",
-        "can't log in",
-        "login",
-        "password",
-        "account",
-        "sign in",
-        "phone number",
-        "unable to access",
-        "update my saved address",
-        "saved address",
-        "update address",
-        "otp not coming",
-        "otp not received",
-        "otp issue",
-        "verification code",
-    ],
-}
+# ==================================================
+# 6. LOAD QWEN MODEL ONCE
+# ==================================================
+
+print("\nLoading Qwen model...")
+print("Model:", MODEL_NAME)
+
+tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
+
+model = AutoModelForCausalLM.from_pretrained(
+    MODEL_NAME,
+    dtype=torch.float32
+)
+
+model.to("cpu")
+model.eval()
+
+print("Qwen model loaded successfully!")
 
 
-# --------------------------------------------------
-# 6. CLASSIFICATION FUNCTION
-# --------------------------------------------------
-
+# ==================================================
+# 7. CLASSIFICATION FUNCTION
+# ==================================================
 
 def classify_ticket(text, prompt):
     """
-    Deterministic keyword-based fallback.
+    Classifies one customer ticket using Qwen.
 
     Returns:
-        predicted category
-        raw JSON output or diagnostic message
+        predicted category or None
+        raw model output
     """
 
-    text_lower = str(text).lower()
-
-    scores = {}
-
-    for category, keywords in KEYWORD_RULES.items():
-
-        scores[category] = sum(1 for keyword in keywords if keyword in text_lower)
-
-    best_category = max(scores, key=scores.get)
-
-    if scores[best_category] == 0:
-        return None, "No matching keyword rule found"
-
-    raw_output = json.dumps({"category": best_category})
-
     try:
+        formatted_prompt = prompt.replace(
+            "{ticket_text}",
+            str(text)
+        )
 
-        result = json.loads(raw_output)
+        messages = [
+            {
+                "role": "user",
+                "content": formatted_prompt
+            }
+        ]
 
+        chat_prompt = tokenizer.apply_chat_template(
+            messages,
+            tokenize=False,
+            add_generation_prompt=True
+        )
+
+        inputs = tokenizer(
+            chat_prompt,
+            return_tensors="pt"
+        )
+
+        with torch.no_grad():
+            outputs = model.generate(
+                **inputs,
+                max_new_tokens=MAX_NEW_TOKENS,
+                do_sample=False,
+                pad_token_id=tokenizer.eos_token_id
+            )
+
+        generated_tokens = outputs[
+            0
+        ][inputs["input_ids"].shape[1]:]
+
+        raw_output = tokenizer.decode(
+            generated_tokens,
+            skip_special_tokens=True
+        ).strip()
+
+        # Remove Markdown code fences if generated
+        cleaned_output = re.sub(
+            r"^```(?:json)?\s*|\s*```$",
+            "",
+            raw_output.strip(),
+            flags=re.IGNORECASE
+        ).strip()
+
+        # Extract and parse JSON
+        result = json.loads(cleaned_output)
+
+        # Validate exact JSON structure and category
         if (
             isinstance(result, dict)
             and set(result.keys()) == {"category"}
+            and isinstance(result["category"], str)
             and result["category"] in LABELS
         ):
             return result["category"], raw_output
 
         return None, raw_output
 
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, TypeError, ValueError) as error:
+        return None, f"{raw_output} | Validation error: {error}"
 
-        return None, raw_output
-
-
-# --------------------------------------------------
-# 7. LOAD PROMPTS
-# --------------------------------------------------
-
-zero_shot_prompt = ZERO_SHOT_PATH.read_text(encoding="utf-8")
-
-few_shot_prompt = FEW_SHOT_PATH.read_text(encoding="utf-8")
+    except Exception as error:
+        return None, f"Model inference error: {error}"
 
 
-# --------------------------------------------------
+
+# ==================================================
 # 8. TEST ONE TICKET
-# --------------------------------------------------
+# ==================================================
 
-test_text = "My order was cancelled but I have not received " "my money back."
+test_text = (
+    "My order was cancelled but I have not received "
+    "my money back."
+)
 
 print("\nTesting zero-shot prompt...")
 
-prediction, raw_output = classify_ticket(test_text, zero_shot_prompt)
+prediction, raw_output = classify_ticket(
+    test_text,
+    zero_shot_prompt
+)
 
 print("Test ticket:", test_text)
 print("Zero-shot prediction:", prediction)
@@ -267,16 +250,18 @@ print("Raw output:", raw_output)
 
 print("\nTesting few-shot prompt...")
 
-prediction, raw_output = classify_ticket(test_text, few_shot_prompt)
+prediction, raw_output = classify_ticket(
+    test_text,
+    few_shot_prompt
+)
 
 print("Few-shot prediction:", prediction)
 print("Raw output:", raw_output)
 
 
-# --------------------------------------------------
+# ==================================================
 # 9. EVALUATION FUNCTION
-# --------------------------------------------------
-
+# ==================================================
 
 def evaluate_prompt(prompt, prompt_name):
 
@@ -295,7 +280,10 @@ def evaluate_prompt(prompt, prompt_name):
         true_label = row["category"]
         ticket_text = str(row["text"])
 
-        prediction, raw_output = classify_ticket(ticket_text, prompt)
+        prediction, raw_output = classify_ticket(
+            ticket_text,
+            prompt
+        )
 
         y_true.append(true_label)
 
@@ -306,6 +294,7 @@ def evaluate_prompt(prompt, prompt_name):
 
             invalid_tickets.append(
                 {
+                    "ticket_id": row["ticket_id"],
                     "ticket_text": ticket_text,
                     "actual_category": true_label,
                     "raw_output": raw_output,
@@ -313,18 +302,18 @@ def evaluate_prompt(prompt, prompt_name):
             )
 
         else:
-
             y_pred.append(prediction)
 
         if len(y_true) % 10 == 0:
+            print(
+                f"Processed {len(y_true)}/100 tickets"
+            )
 
-            print(f"Processed {len(y_true)}/100 tickets")
-
-    # ----------------------------------------------
-    # ACCURACY AND INVALID RATE
-    # ----------------------------------------------
-
-    accuracy = accuracy_score(y_true, y_pred)
+    # Accuracy includes invalid outputs as incorrect.
+    accuracy = accuracy_score(
+        y_true,
+        y_pred
+    )
 
     invalid_rate = invalid_count / len(y_true)
 
@@ -332,21 +321,27 @@ def evaluate_prompt(prompt, prompt_name):
     print("Invalid outputs:", invalid_count)
     print("Invalid output rate:", round(invalid_rate, 4))
 
-    # ----------------------------------------------
-    # CLASSIFICATION REPORT
-    # ----------------------------------------------
-
+    # Classification report.
     print("\nClassification Report:")
 
-    print(classification_report(y_true, y_pred, labels=LABELS, zero_division=0))
+    print(
+        classification_report(
+            y_true,
+            y_pred,
+            labels=LABELS,
+            zero_division=0
+        )
+    )
 
-    # ----------------------------------------------
-    # PRECISION AND RECALL
-    # ----------------------------------------------
-
-    precision, recall, f1, support = __import__(
-        "sklearn.metrics", fromlist=["precision_recall_fscore_support"]
-    ).precision_recall_fscore_support(y_true, y_pred, labels=LABELS, zero_division=0)
+    # Precision, recall and F1.
+    precision, recall, f1, support = (
+        precision_recall_fscore_support(
+            y_true,
+            y_pred,
+            labels=LABELS,
+            zero_division=0
+        )
+    )
 
     metrics_df = pd.DataFrame(
         {
@@ -361,32 +356,35 @@ def evaluate_prompt(prompt, prompt_name):
     metrics_df.to_csv(
         REPORTS_PATH
         / f"partD_{prompt_name.lower().replace('-', '_')}_class_metrics.csv",
-        index=False,
+        index=False
     )
 
-    # ----------------------------------------------
-    # 6 X 6 CONFUSION MATRIX
-    # ----------------------------------------------
-
+    # Six by six confusion matrix.
     print("\n6 x 6 Confusion Matrix:")
 
-    matrix = confusion_matrix(y_true, y_pred, labels=LABELS)
+    matrix = confusion_matrix(
+        y_true,
+        y_pred,
+        labels=LABELS
+    )
 
-    matrix_df = pd.DataFrame(matrix, index=LABELS, columns=LABELS)
+    matrix_df = pd.DataFrame(
+        matrix,
+        index=LABELS,
+        columns=LABELS
+    )
 
     print(matrix_df)
 
-    # ----------------------------------------------
-    # SAVE INVALID TICKETS
-    # ----------------------------------------------
-
+    # Save invalid tickets.
     invalid_df = pd.DataFrame(
         invalid_tickets,
         columns=[
+            "ticket_id",
             "ticket_text",
             "actual_category",
             "raw_output",
-        ],
+        ]
     )
 
     invalid_file = (
@@ -394,7 +392,10 @@ def evaluate_prompt(prompt, prompt_name):
         / f"partD_{prompt_name.lower().replace('-', '_')}_invalid_tickets.csv"
     )
 
-    invalid_df.to_csv(invalid_file, index=False)
+    invalid_df.to_csv(
+        invalid_file,
+        index=False
+    )
 
     print("\nInvalid ticket count:", len(invalid_df))
     print("Invalid tickets saved:", invalid_file.name)
@@ -409,18 +410,24 @@ def evaluate_prompt(prompt, prompt_name):
     }
 
 
-# --------------------------------------------------
+# ==================================================
 # 10. RUN BOTH PROMPT EVALUATIONS
-# --------------------------------------------------
+# ==================================================
 
-zero_results = evaluate_prompt(zero_shot_prompt, "Zero-shot")
+zero_results = evaluate_prompt(
+    zero_shot_prompt,
+    "Zero-shot"
+)
 
-few_results = evaluate_prompt(few_shot_prompt, "Few-shot")
+few_results = evaluate_prompt(
+    few_shot_prompt,
+    "Few-shot"
+)
 
 
-# --------------------------------------------------
+# ==================================================
 # 11. FINAL PROMPT COMPARISON
-# --------------------------------------------------
+# ==================================================
 
 comparison = pd.DataFrame(
     [
@@ -445,12 +452,37 @@ print("=" * 60)
 
 print(comparison.to_string(index=False))
 
+# Explain the observed few-shot effect.
+accuracy_difference = (
+    few_results["accuracy"] - zero_results["accuracy"]
+)
 
-# --------------------------------------------------
+print("\nFEW-SHOT EFFECT:")
+
+if accuracy_difference > 0:
+    print(
+        f"Few-shot improved accuracy by "
+        f"{accuracy_difference:.4f}."
+    )
+elif accuracy_difference < 0:
+    print(
+        f"Few-shot reduced accuracy by "
+        f"{abs(accuracy_difference):.4f}."
+    )
+else:
+    print(
+        "Both prompts achieved the same accuracy."
+    )
+
+
+# ==================================================
 # 12. SAVE ALL RESULTS
-# --------------------------------------------------
+# ==================================================
 
-comparison.to_csv(REPORTS_PATH / "partD_triage_comparison.csv", index=False)
+comparison.to_csv(
+    REPORTS_PATH / "partD_triage_comparison.csv",
+    index=False
+)
 
 zero_results["confusion_matrix"].to_csv(
     REPORTS_PATH / "partD_zero_shot_confusion_matrix.csv"
@@ -467,8 +499,19 @@ print("\nFiles saved inside reports folder:")
 for file in sorted(REPORTS_PATH.glob("partD_*")):
     print("-", file.name)
 
-print("\nIMPORTANT:")
-print(
-    "This evaluation uses a deterministic keyword-based fallback, "
-    "not an instruction-tuned language model."
-)
+
+# ==================================================
+# 13. FINAL MODEL INFORMATION
+# ==================================================
+
+print("\n" + "=" * 60)
+print("MODEL INFORMATION")
+print("=" * 60)
+
+print("Model:", MODEL_NAME)
+print("Inference: Local CPU")
+print("Decoding: Greedy (do_sample=False)")
+print("Evaluation tickets:", len(evaluation_tickets))
+print("Random state: 42")
+print("Few-shot overlap:", len(overlaps))
+print("Classifier: Qwen instruction-tuned language model")

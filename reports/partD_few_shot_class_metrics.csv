@@ -1,7 +1,7 @@
 category,precision,recall,f1_score,support
 refund,1.0,1.0,1.0,13
-wrong_item,1.0,1.0,1.0,18
-food_quality,1.0,1.0,1.0,15
+wrong_item,0.5294117647058824,1.0,0.6923076923076923,18
+food_quality,1.0,0.13333333333333333,0.23529411764705882,15
 payment_failure,1.0,1.0,1.0,23
-delivery_delay,1.0,1.0,1.0,18
-account,1.0,1.0,1.0,13
+delivery_delay,1.0,0.6666666666666666,0.8,18
+account,0.8125,1.0,0.896551724137931,13

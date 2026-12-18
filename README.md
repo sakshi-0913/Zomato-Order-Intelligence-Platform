@@ -145,6 +145,6 @@ The `reports/` directory contains project documentation, model evaluation result
 - Part E: Serving, MLOps and Responsible AI — Pending
 ## Author
 
-**Sakshi Girase**
+**Sakshi Girase**--------------------------------------------
 
 GitHub: [sakshi-0913](https://github.com/sakshi-0913)
