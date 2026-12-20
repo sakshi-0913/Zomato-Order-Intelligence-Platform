@@ -17,19 +17,25 @@ The platform focuses on:
 
 ```text
 Zomato Order Intelligence Platform/
-│
-├── app/                  # Retrieval, RAG and evaluation modules
-├── data/                 # Dataset and generated data files
-├── guardrails/           # Input and output safety guardrails
-├── models/               # Trained models and retrieval index
-├── prompts/              # Prompts for triage, RAG and evaluation
-├── reports/              # Evaluation results and project reports
-├── scripts/              # Data processing and model training scripts
-├── src/                  # Core source code
-│
-├── .gitignore
-├── README.md
-└── requirements.txt
+|
++-- app/
++-- data/
++-- docs/
++-- guardrails/
++-- logs/
++-- mlops/
++-- models/
++-- prompts/
++-- reports/
++-- scripts/
++-- src/
++-- tests/
+|
++-- .dockerignore
++-- .gitignore
++-- Dockerfile
++-- README.md
++-- requirements.txt
 ```
 
 ## Technologies Used
@@ -52,12 +58,16 @@ Zomato Order Intelligence Platform/
 - Outlier detection
 - Exploratory data analysis
 - Statistical hypothesis testing
+- NumPy and Pandas analysis
+- Data validation and train-test splitting
 
 ### Part B: Predictive Modelling
 
 - Delivery-time prediction
 - Order cancellation-risk classification
+- Feature engineering
 - Model evaluation and comparison
+- Hyperparameter tuning
 - Neural-network challenger model
 
 ### Part C: Customer and Restaurant Segmentation
@@ -66,6 +76,7 @@ Zomato Order Intelligence Platform/
 - Restaurant analysis
 - Anomaly detection
 - Recommendation system
+- PCA-based analysis
 
 ### Part D: Intelligent Customer Support Assistant
 
@@ -79,62 +90,149 @@ Zomato Order Intelligence Platform/
 
 ### Part E: Serving, MLOps and Responsible AI
 
-- Model serving
-- Monitoring and model evaluation
-- Responsible AI practices
+- FastAPI model serving
+- API validation and testing
+- Pipeline release gates
+- Model monitoring
+- Data drift detection
+- Fairness evaluation
+- Privacy classification
+- Human oversight and responsible AI practices
 
 ## Setup Instructions
 
-1. Clone the repository:
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/sakshi-0913/Zomato-Order-Intelligence-Platform.git
 ```
 
-2. Navigate to the project directory:
+### 2. Navigate to the project directory
 
 ```bash
 cd Zomato-Order-Intelligence-Platform
 ```
 
-3. Create a virtual environment:
+### 3. Create a virtual environment
 
 ```bash
 python -m venv .venv
 ```
 
-4. Activate the virtual environment on Windows:
+### 4. Activate the virtual environment on Windows
 
-```bash
-.venv\Scripts\activate
+```powershell
+.venv\Scripts\Activate.ps1
 ```
 
-5. Install dependencies:
+### 5. Install dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ## Running the Project
 
-Run scripts from the project root directory.
+Run commands from the project root directory.
 
-Example:
+### Generate Data
 
 ```bash
 python data/generate_data.py
 ```
 
-Individual scripts for data processing, model training, retrieval indexing, and evaluation are available in the `scripts/` and `app/` directories.
+### Part A: Data Foundation
+
+```bash
+python -m scripts.partA_validate
+python -m scripts.partA_split_data
+python -m scripts.partA_outliers
+python -m scripts.partA_imputation
+python -m scripts.partA_eda
+python -m scripts.partA_hypothesis_tests
+python -m scripts.partA_merge_analysis
+python -m scripts.partA_numpy_analysis
+```
+
+### Parts B, C, D and E
+
+Implementation and evaluation scripts for Parts B, C, D and E are available in the `scripts/`, `app/`, `guardrails/` and `mlops/` directories.
+
+Refer to the corresponding reports in the `reports/` directory for model performance, experiment results, evaluation metrics and implementation details.
+
+### API Testing
+
+```bash
+python tests/api_checks.py
+```
+
+## Data Dictionary
+
+### Generated Dataset Files
+
+| File | Description |
+|---|---|
+| `orders.csv` | Raw food delivery orders containing order details, timestamps, delivery time, cancellation status, payment information, and operational features. |
+| `restaurants.csv` | Restaurant details including restaurant ID, city, cuisine, and preparation-related information. |
+| `customers.csv` | Customer details including customer ID, city, and customer-related attributes. |
+| `anomaly_truth.csv` | Ground-truth labels identifying anomalous records for anomaly detection evaluation. |
+| `interactions.csv` | Customer-restaurant interaction records used for recommendation system development. |
+| `tickets.csv` | Customer support tickets used for ticket classification and triage. |
+| `help_center.json` | Help-center knowledge documents used for retrieval-augmented generation. |
+| `golden_set.json` | Evaluation questions and reference answers for support assistant assessment. |
+| `oos_questions.json` | Out-of-scope questions used to evaluate support assistant refusal behaviour. |
+
+### Orders Dataset Column Dictionary
+
+| Column | Description |
+|---|---|
+| `order_id` | Unique identifier for each food delivery order. |
+| `customer_id` | Identifier of the customer who placed the order. |
+| `restaurant_id` | Identifier of the restaurant receiving the order. |
+| `city` | City where the order was placed. |
+| `order_ts` | Timestamp when the order was placed. |
+| `items` | Number of items in the order. |
+| `order_value_inr` | Total order value in Indian Rupees. |
+| `distance_km` | Distance between restaurant and customer in kilometres. |
+| `prep_time_min` | Restaurant food preparation time in minutes. |
+| `rider_load` | Number of orders assigned to the delivery rider. |
+| `weather` | Weather condition during delivery. |
+| `payment_mode` | Payment method selected by the customer. |
+| `promo_used` | Indicates whether a promotional offer was used. |
+| `delivery_time_min` | Actual delivery time in minutes. |
+| `cancelled` | Indicates whether the order was cancelled (1) or not cancelled (0). |
+| `refund_issued` | Indicates whether a refund was issued for the order. |
+
+### Processed Dataset Files
+
+| File | Description |
+|---|---|
+| `train.csv` | Training dataset after cleaning, stratified splitting, and outlier flagging, retaining missing feature values. |
+| `test.csv` | Testing dataset after cleaning, stratified splitting, and outlier flagging, retaining missing feature values. |
+| `train_imputed.csv` | Training dataset after applying training-derived imputation values. |
+| `test_imputed.csv` | Testing dataset after applying training-derived imputation values. |
 
 ## Reproducibility
 
 - Synthetic data generator seed: `2026`
 - Machine learning random seed: `42`
+- Train-test split: 80:20
+- Stratified splitting based on the cancellation target.
 
 ## Reports and Evaluation
 
-The `reports/` directory contains project documentation, model evaluation results, retrieval comparisons, guardrail evaluations, and other assessment outputs.
+The `reports/` directory contains:
+
+- Data cleaning and EDA reports
+- Statistical hypothesis testing results
+- ETA and cancellation model evaluation
+- Neural-network challenger evaluation
+- Customer segmentation and anomaly detection results
+- Recommendation system results
+- Support assistant and retrieval evaluation
+- Guardrail evaluation results
+- Drift monitoring and fairness reports
+- Responsible AI documentation
 
 ## Project Status
 
@@ -142,9 +240,10 @@ The `reports/` directory contains project documentation, model evaluation result
 - Part B: Predictive Modelling — Completed
 - Part C: Customer and Restaurant Segmentation — Completed
 - Part D: Intelligent Customer Support Assistant — Completed
-- Part E: Serving, MLOps and Responsible AI — Pending
+- Part E: Serving, MLOps and Responsible AI — Implemented
+
 ## Author
 
-**Sakshi Girase**--------------------------------------------
+**Sakshi Girase**
 
 GitHub: [sakshi-0913](https://github.com/sakshi-0913)

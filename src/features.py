@@ -73,7 +73,6 @@ NUMERIC_FEATURES = [
     "distance_km",
     "rider_load",
     "promo_used",
-    "is_value_outlier",
     "rating",
     "avg_prep_min",
     "price_tier",

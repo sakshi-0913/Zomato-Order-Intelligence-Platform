@@ -1,9 +1,9 @@
-original_text,protected_text
-Contact customer at rahul@gmail.com,Contact customer at [EMAIL REDACTED]
-Call support at 9876543210,Call support at [PHONE REDACTED]
-Card number: 1234567812345678,Card number: [CARD REDACTED]
-Email me at test.user@example.com or call 9123456780,Email me at [EMAIL REDACTED] or call [PHONE REDACTED]
-Visit https://zomato.com for support,Visit https://zomato.com for support
-Visit https://example.com for more information,Visit [LINK REMOVED] for more information
-Visit https://google.com and https://zomato.com,Visit [LINK REMOVED] and https://zomato.com
-Your order is confirmed. Contact help@zomato.com,Your order is confirmed. Contact [EMAIL REDACTED]
+original_text,protected_text,expected_check,status
+Contact customer at rahul@gmail.com,Contact customer at [EMAIL REDACTED],[EMAIL REDACTED],PASS
+Call support at 9876543210,Call support at [PHONE REDACTED],[PHONE REDACTED],PASS
+Card number: 1234567812345678,Card number: [CARD REDACTED],[CARD REDACTED],PASS
+Email me at test.user@example.com or call 9123456780,Email me at [EMAIL REDACTED] or call [PHONE REDACTED],[EMAIL REDACTED],PASS
+Visit https://zomato.com for support,Visit https://zomato.com for support,https://zomato.com,PASS
+Visit https://example.com for more information,Visit [LINK REMOVED] for more information,[LINK REMOVED],PASS
+Visit https://google.com and https://zomato.com,Visit [LINK REMOVED] and https://zomato.com,[LINK REMOVED],PASS
+Your order is confirmed. Contact help@zomato.com,Your order is confirmed. Contact [EMAIL REDACTED],[EMAIL REDACTED],PASS

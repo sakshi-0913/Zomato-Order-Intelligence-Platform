@@ -9,8 +9,7 @@ test_df = pd.read_csv("data/test.csv")
 numeric_columns = train_df.select_dtypes(include=["number"]).columns.tolist()
 
 # Do not impute the target or outlier flag as numeric features
-exclude_columns = ["cancelled", "is_value_outlier"]
-
+exclude_columns = ["cancelled", "is_value_outlier", "delivery_time_min"]
 numeric_columns = [col for col in numeric_columns if col not in exclude_columns]
 
 # Step 3: Learn medians from training data only

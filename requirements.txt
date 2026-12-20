@@ -7,3 +7,11 @@ scipy
 scikit-learn
 jupyter
 ipykernel
+tabulate
+fastapi
+uvicorn[standard]
+pydantic
+joblib
+chromadb
+sentence-transformers
+torch

@@ -100,6 +100,8 @@ Association does not prove causation.
 Sample size: 9568
 Sample mean: 53.9166
 Sample standard deviation: 14.5575
+Standard error: 0.148825
+Critical t-value: 1.960212
 
 95% confidence interval:
 (53.6249, 54.2083)

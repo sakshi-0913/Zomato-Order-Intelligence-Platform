@@ -1,4 +1,4 @@
-
+﻿
 import pandas as pd
 import numpy as np
 import joblib
@@ -98,7 +98,7 @@ model_dir.mkdir(exist_ok=True)
 
 joblib.dump(
     best_model,
-    model_dir / "eta_model.pkl"
+    model_dir / "eta_pipeline.joblib"
 )
 
 # Save final report
@@ -119,7 +119,7 @@ report = f"""# Final ETA Prediction Model
 
 ## Model Artifact
 
-Saved at: models/eta_model.pkl
+Saved at: models/eta_pipeline.joblib
 
 ## Conclusion
 
@@ -136,7 +136,7 @@ report_dir.mkdir(exist_ok=True)
     encoding="utf-8"
 )
 
-print("\nModel saved: models/eta_model.pkl")
+print("\nModel saved: models/eta_pipeline.joblib")
 print("Report saved: reports/partB_eta_final_report.md")
 
 print("\nFINAL ETA MODEL TRAINING COMPLETED!")

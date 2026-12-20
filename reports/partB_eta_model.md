@@ -54,14 +54,14 @@ training data only.
 ## 6. Best Validation Model
 
 - Model: Ridge
-- RMSE: 5.425
-- MAE: 4.080
-- R2: 0.8562
+- RMSE: 5.423
+- MAE: 4.076
+- R2: 0.8564
 
 ## 7. Baseline Improvement
 
 RMSE improvement over baseline:
-62.09 percent.
+62.10 percent.
 
 Required improvement: 30 percent.
 

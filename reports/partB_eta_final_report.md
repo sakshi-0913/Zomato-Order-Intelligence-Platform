@@ -1,4 +1,4 @@
-# Final ETA Prediction Model
+﻿# Final ETA Prediction Model
 
 ## Selected Model
 
@@ -15,7 +15,7 @@
 
 ## Model Artifact
 
-Saved at: models/eta_model.pkl
+Saved at: models/eta_pipeline.joblib
 
 ## Conclusion
 

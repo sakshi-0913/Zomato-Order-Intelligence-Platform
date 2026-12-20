@@ -2,4 +2,15 @@
 __pycache__/
 *.py[cod]
 .env
+
+# Generated model and retrieval data
 models/help_center_chroma/
+models/partD_chroma/
+
+# Runtime logs
+logs/*.jsonl
+
+# Python cache
+.pytest_cache/
+# Assessment archive
+asmtsgm.zip

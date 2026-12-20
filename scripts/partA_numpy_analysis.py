@@ -15,8 +15,7 @@ cities = df["city"].astype(str).str.strip().to_numpy()
 weather = df["weather"].astype(str).str.strip().str.lower().to_numpy()
 
 city_order = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Pune"]
-weather_order = ["clear", "cloudy", "rain"]
-
+weather_order = ["clear", "rain", "heavy_rain"]
 # -------------------------------------------------
 # PART A: Percentage of slow deliveries by city
 # -------------------------------------------------
@@ -125,7 +124,15 @@ count_matrix = pd.crosstab(
 print(count_matrix)
 
 print("\nMissing Combinations:")
-print(count_matrix[count_matrix == 0].stack())
+missing_combinations = count_matrix.stack()
+missing_combinations = missing_combinations[
+    missing_combinations == 0
+]
+
+if missing_combinations.empty:
+    print("None - all city-weather combinations are present.")
+else:
+    print(missing_combinations)
 # Final validation
 # Final validation
 

@@ -4,6 +4,7 @@ import numpy as np
 from scipy import stats
 from pathlib import Path
 
+
 # ==================================================
 # PART A - HYPOTHESIS TESTING
 # ==================================================
@@ -13,6 +14,7 @@ RANDOM_STATE = 42
 
 DATA_PATH = Path("data/train_imputed.csv")
 REPORT_PATH = Path("reports/partA_hypothesis_tests.md")
+
 
 # --------------------------------------------------
 # 1. LOAD AND VALIDATE TRAINING DATA
@@ -162,6 +164,7 @@ else:
     )
 
 print("\nCLEAR VS RAIN COMPARISON")
+
 print("Selected test:", weather_test_name)
 print("Clear mean:", f"{clear_mean:.4f}")
 print("Rain mean:", f"{rain_mean:.4f}")
@@ -183,7 +186,6 @@ city_order = [
 ]
 
 city_groups = []
-
 city_normality_results = []
 
 for city in city_order:
@@ -198,7 +200,7 @@ for city in city_order:
 
     city_groups.append(values)
 
-    # Shapiro-Wilk supports up to 5000 observations.
+    # Reproducible sample for normality testing
     sample = values.sample(
         n=min(500, len(values)),
         random_state=RANDOM_STATE
@@ -297,6 +299,7 @@ else:
     )
 
 print("\nCHI-SQUARE TEST")
+
 print("\nObserved frequencies:")
 print(observed)
 
@@ -321,16 +324,19 @@ n = len(delivery_times)
 sample_mean = delivery_times.mean()
 sample_std = delivery_times.std(ddof=1)
 
-# Use the t-distribution for the confidence interval.
+# Calculate standard error
 standard_error = sample_std / np.sqrt(n)
 
+# Calculate critical t-value for 95% confidence
 t_critical = stats.t.ppf(
-    1 - ALPHA / 2,
+    0.975,
     df=n - 1
 )
 
+# Calculate margin of error
 margin_error = t_critical * standard_error
 
+# Calculate confidence interval
 ci_lower = sample_mean - margin_error
 ci_upper = sample_mean + margin_error
 
@@ -339,6 +345,8 @@ print("\n95% CONFIDENCE INTERVAL")
 print("Sample size:", n)
 print("Sample mean:", f"{sample_mean:.4f}")
 print("Sample standard deviation:", f"{sample_std:.4f}")
+print("Standard error:", f"{standard_error:.6f}")
+print("Critical t-value:", f"{t_critical:.6f}")
 print("Lower limit:", f"{ci_lower:.4f}")
 print("Upper limit:", f"{ci_upper:.4f}")
 
@@ -370,7 +378,7 @@ type2_context = (
 # 8. SAVE HYPOTHESIS TEST REPORT
 # --------------------------------------------------
 
-Path("reports").mkdir(parents=True, exist_ok=True)
+REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 report = f"""
 # Part A - Hypothesis Testing Report
@@ -458,6 +466,8 @@ Association does not prove causation.
 Sample size: {n}
 Sample mean: {sample_mean:.4f}
 Sample standard deviation: {sample_std:.4f}
+Standard error: {standard_error:.6f}
+Critical t-value: {t_critical:.6f}
 
 95% confidence interval:
 ({ci_lower:.4f}, {ci_upper:.4f})
