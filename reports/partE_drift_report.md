@@ -1,4 +1,3 @@
-
 # Part E – Data Drift Monitoring Report
 
 ## 1. Objective
@@ -25,18 +24,18 @@ A feature is flagged when its KS p-value is below 0.05 or its PSI is at least 0.
 
 Six numeric features:
 
-- items
-- order_value_inr
-- distance_km
-- prep_time_min
-- rider_load
-- promo_used
+- `items`
+- `order_value_inr`
+- `distance_km`
+- `prep_time_min`
+- `rider_load`
+- `promo_used`
 
 One categorical feature:
 
-- weather
+- `weather`
 
-`prep_time_min` and `rider_load` are monitored for operational data quality but are marked as not used by the predictive models, following the leakage audit.
+`prep_time_min` is monitored for operational data quality but is excluded from the predictive models because it is not reliably available at order time. `rider_load` is monitored and retained as a predictive feature because the current assigned rider load is treated as observable at order time, consistently with the leakage audit.
 
 ## 4. Baseline Drift Results
 

@@ -1,0 +1,6 @@
+feature,importance
+numeric__distance_km,0.6402676769390283
+numeric__avg_prep_min,0.1278080044224506
+numeric__distance_rain_interaction,0.05594605182192073
+numeric__rider_load,0.03183522119735926
+numeric__peak_hour,0.022432494451058733

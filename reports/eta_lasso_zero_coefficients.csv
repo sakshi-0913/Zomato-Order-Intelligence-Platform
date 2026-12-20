@@ -1,0 +1,14 @@
+zeroed_feature
+numeric__items
+numeric__rating
+numeric__hour
+numeric__hour_sin
+numeric__restaurant_frequency
+categorical__city_Delhi
+categorical__city_Mumbai
+categorical__city_Pune
+categorical__payment_mode_cod
+categorical__payment_mode_wallet
+categorical__cuisine_North Indian
+categorical__cuisine_Pizza
+categorical__distance_band_medium

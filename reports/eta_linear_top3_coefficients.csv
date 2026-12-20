@@ -1,0 +1,4 @@
+feature,coefficient_minutes,absolute_coefficient,interpretation
+categorical__weather_heavy_rain,14.272149596744423,14.272149596744423,"Compared with baseline category 'clear', this category is associated with a 14.2721 minute higher prediction, holding other features constant."
+numeric__distance_km,11.075819325280053,11.075819325280053,"A one-unit increase in this transformed feature increases the predicted ETA by 11.0758 minutes, holding other features constant."
+categorical__weather_rain,6.143230932750531,6.143230932750531,"Compared with baseline category 'clear', this category is associated with a 6.1432 minute higher prediction, holding other features constant."

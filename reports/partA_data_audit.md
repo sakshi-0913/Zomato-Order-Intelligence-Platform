@@ -8,7 +8,6 @@
 | Step 3 - Convert data types | 12000 | 480 | 360 | 360 | 240 |
 | Step 4 - Remove impossible records | 11960 | 479 | 360 | 359 | 239 |
 
-
 ## Imputation
 
 | Dataset | Rows | Missing Cells After Imputation |
