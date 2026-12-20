@@ -15,5 +15,5 @@ ElasticNet,"{'alpha': 0.1, 'l1_ratio': 0.5}",5.743113582736464,0.179879849507503
 Random Forest,"{'max_depth': 10, 'min_samples_split': 5, 'n_estimators': 100}",5.842412846481768,0.17119289438053326
 ElasticNet,"{'alpha': 0.1, 'l1_ratio': 0.2}",5.844392949903983,0.18148430991449743
 Random Forest,"{'max_depth': 10, 'min_samples_split': 2, 'n_estimators': 100}",5.845066749229076,0.16904155851365338
-Random Forest,"{'max_depth': 15, 'min_samples_split': 5, 'n_estimators': 100}",5.883287375428971,0.17093402526954593
-Random Forest,"{'max_depth': 15, 'min_samples_split': 2, 'n_estimators': 100}",5.886157494937235,0.17636795598405125
+Random Forest,"{'max_depth': 15, 'min_samples_split': 5, 'n_estimators': 100}",5.883287375428971,0.1709340252695459
+Random Forest,"{'max_depth': 15, 'min_samples_split': 2, 'n_estimators': 100}",5.886157494937235,0.17636795598405128

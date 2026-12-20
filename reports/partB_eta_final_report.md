@@ -1,4 +1,4 @@
-﻿# Final ETA Prediction Model
+# Final ETA Prediction Model
 
 ## Selected Model
 
@@ -10,7 +10,7 @@
 ## Final Test Evaluation
 
 - Test RMSE: 5.5866 minutes
-- Test MAE: 4.1552 minutes
+- Test MAE: 4.1551 minutes
 - Test R2: 0.8565
 
 ## Model Artifact

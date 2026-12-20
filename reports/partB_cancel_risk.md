@@ -56,17 +56,17 @@ are target-independent.
 
 ### Default logistic regression
 
-- Precision: 0.65000
+- Precision: 0.68421
 - Recall: 0.08280
-- F1: 0.14689
-- Confusion matrix: [[2228, 7], [144, 13]]
+- F1: 0.14773
+- Confusion matrix: [[2229, 6], [144, 13]]
 
 ### Class-weighted logistic regression
 
-- Precision: 0.16667
+- Precision: 0.16691
 - Recall: 0.73885
-- F1: 0.27198
-- Confusion matrix: [[1655, 580], [41, 116]]
+- F1: 0.27230
+- Confusion matrix: [[1656, 579], [41, 116]]
 
 Manual precision, recall and F1 assertions passed for both models.
 
@@ -74,11 +74,11 @@ Five-order comparison:
 
 |   Actual |   Predicted_Class |   Predicted_Probability |
 |---------:|------------------:|------------------------:|
-|        0 |                 0 |              0.0193202  |
-|        0 |                 0 |              0.20486    |
-|        0 |                 0 |              0.0112223  |
-|        0 |                 0 |              0.00751704 |
-|        1 |                 1 |              0.529983   |
+|        0 |                 0 |              0.0193458  |
+|        0 |                 0 |              0.206257   |
+|        0 |                 0 |              0.0110924  |
+|        0 |                 0 |              0.00745577 |
+|        1 |                 1 |              0.529921   |
 
 ## 4. Cross-Validation Comparison
 
@@ -91,11 +91,11 @@ and therefore operated only on training folds.
 
 | Model               |   Mean_Precision |   Mean_Recall |   Mean_F1 |   Mean_PR_AUC |   Std_PR_AUC |   Mean_ROC_AUC |
 |:--------------------|-----------------:|--------------:|----------:|--------------:|-------------:|---------------:|
-| XGBoost             |         0.171007 |     0.624648  | 0.268315  |      0.263972 |    0.0297297 |       0.777779 |
-| Logistic Regression |         0.49461  |     0.0494984 | 0.0896285 |      0.261577 |    0.0391422 |       0.77802  |
-| SMOTE Logistic      |         0.155135 |     0.691759  | 0.253349  |      0.249318 |    0.035576  |       0.774591 |
-| Weighted Logistic   |         0.152802 |     0.685359  | 0.249798  |      0.248546 |    0.0351721 |       0.776708 |
-| Random Forest       |         0.266891 |     0.308381  | 0.285683  |      0.233355 |    0.0285986 |       0.76373  |
+| XGBoost             |         0.168158 |     0.61826   | 0.264204  |      0.270764 |    0.0278619 |       0.774869 |
+| Logistic Regression |         0.49961  |     0.0478984 | 0.0868883 |      0.263461 |    0.0384292 |       0.779886 |
+| SMOTE Logistic      |         0.155788 |     0.698159  | 0.254662  |      0.250148 |    0.0335013 |       0.775499 |
+| Weighted Logistic   |         0.15308  |     0.686959  | 0.250277  |      0.249661 |    0.0334388 |       0.77745  |
+| Random Forest       |         0.266917 |     0.306819  | 0.284608  |      0.236367 |    0.0277991 |       0.763311 |
 
 Selected model: XGBoost
 
@@ -107,12 +107,12 @@ The top two approaches are within one fold standard deviation of each other. Thi
 
 | Tree | Training PR-AUC | Test PR-AUC |
 |---|---:|---:|
-| Unpruned | 1.00000 | 0.08548 |
-| Pruned | 0.20332 | 0.20712 |
+| Unpruned | 1.00000 | 0.08040 |
+| Pruned | 0.20332 | 0.20414 |
 
-Unpruned train-test gap: 0.91452
+Unpruned train-test gap: 0.91960
 
-Pruned train-test gap: -0.00380
+Pruned train-test gap: -0.00081
 
 Root Gini impurity, calculated manually: 0.1222916096
 
@@ -154,9 +154,9 @@ The root Gini assertion passed.
 |   |   |   |--- class: 0
 |   |--- numeric__rider_load >  0.36
 |   |   |--- numeric__order_value_inr <= -0.16
-|   |   |   |--- numeric__distance_km <= 2.19
+|   |   |   |--- numeric__avg_prep_min <= 0.05
 |   |   |   |   |--- class: 0
-|   |   |   |--- numeric__distance_km >  2.19
+|   |   |   |--- numeric__avg_prep_min >  0.05
 |   |   |   |   |--- class: 0
 |   |   |--- numeric__order_value_inr >  -0.16
 |   |   |   |--- numeric__hour <= -0.76
@@ -175,27 +175,27 @@ False positive cost: INR 15
 Thresholds swept from 0.05 to 0.95 in steps of 0.01.
 
 Threshold selected using training out-of-fold probabilities:
-0.58
+0.65
 
 ### Test results at threshold 0.5
 
 ### Threshold 0.5
 
-- Precision: 0.17923
-- Recall: 0.68153
-- F1: 0.28382
-- Confusion matrix: [[1745, 490], [50, 107]]
-- Business cost: INR 5581.10 per 1,000 orders
+- Precision: 0.18229
+- Recall: 0.66879
+- F1: 0.28649
+- Confusion matrix: [[1764, 471], [52, 105]]
+- Business cost: INR 5562.29 per 1,000 orders
 
 ### Test results at selected threshold
 
 ### Selected threshold
 
-- Precision: 0.21364
-- Recall: 0.59873
-- F1: 0.31491
-- Confusion matrix: [[1889, 346], [63, 94]]
-- Business cost: INR 5330.27 per 1,000 orders
+- Precision: 0.25080
+- Recall: 0.49682
+- F1: 0.33333
+- Confusion matrix: [[2002, 233], [79, 78]]
+- Business cost: INR 5424.33 per 1,000 orders
 
 The test set was not used to select the threshold.
 
@@ -207,53 +207,53 @@ Global top-five features:
 
 | Feature                       |   Mean_Absolute_SHAP |
 |:------------------------------|---------------------:|
-| numeric__rider_load           |             0.48432  |
-| numeric__distance_km          |             0.456084 |
-| numeric__order_value_inr      |             0.439459 |
-| categorical__payment_mode_cod |             0.425431 |
-| numeric__promo_used           |             0.24535  |
+| numeric__rider_load           |             0.482931 |
+| numeric__distance_km          |             0.466952 |
+| numeric__order_value_inr      |             0.43762  |
+| categorical__payment_mode_cod |             0.428082 |
+| numeric__promo_used           |             0.251669 |
 
 Individual explanations:
 
 ### Highest-risk order
 - Test row: 2138
-- Predicted cancellation probability: 0.95487
-- Base value: 0.077043
+- Predicted cancellation probability: 0.96069
+- Base value: 0.071299
 
 **Top three SHAP contributions:**
-- numeric__rider_load: +0.452711
-- numeric__distance_km: +0.895123
-- numeric__order_value_inr: +0.286547
-- Reconstructed raw margin: 3.052095
-- Actual raw margin: 3.052094
+- numeric__rider_load: +0.477338
+- numeric__distance_km: +0.968739
+- numeric__order_value_inr: +0.334166
+- Reconstructed raw margin: 3.196257
+- Actual raw margin: 3.196257
 - Additivity assertion: PASSED
 - Operations explanation: Highest-risk order: Factors increasing cancellation risk: numeric__rider_load, numeric__distance_km, numeric__order_value_inr. Factors reducing risk: none among top three.
 
 ### Median-risk order
-- Test row: 1931
-- Predicted cancellation probability: 0.27955
-- Base value: 0.077043
+- Test row: 588
+- Predicted cancellation probability: 0.27769
+- Base value: 0.071299
 
 **Top three SHAP contributions:**
-- numeric__rider_load: -0.485370
-- numeric__distance_km: +1.146020
-- numeric__order_value_inr: -0.108422
-- Reconstructed raw margin: -0.946708
-- Actual raw margin: -0.946709
+- numeric__rider_load: +0.370844
+- numeric__distance_km: +0.092596
+- numeric__order_value_inr: -1.063557
+- Reconstructed raw margin: -0.955971
+- Actual raw margin: -0.955972
 - Additivity assertion: PASSED
-- Operations explanation: Median-risk order: Factors increasing cancellation risk: numeric__distance_km. Factors reducing risk: numeric__rider_load, numeric__order_value_inr.
+- Operations explanation: Median-risk order: Factors increasing cancellation risk: numeric__rider_load, numeric__distance_km. Factors reducing risk: numeric__order_value_inr.
 
 ### Lowest-risk order
 - Test row: 1431
-- Predicted cancellation probability: 0.01023
-- Base value: 0.077043
+- Predicted cancellation probability: 0.01017
+- Base value: 0.071299
 
 **Top three SHAP contributions:**
-- numeric__rider_load: -1.148913
-- numeric__distance_km: -0.504147
-- numeric__order_value_inr: -0.146937
-- Reconstructed raw margin: -4.572072
-- Actual raw margin: -4.572072
+- numeric__rider_load: -1.166549
+- numeric__distance_km: -0.489850
+- numeric__order_value_inr: -0.224496
+- Reconstructed raw margin: -4.577615
+- Actual raw margin: -4.577613
 - Additivity assertion: PASSED
 - Operations explanation: Lowest-risk order: Factors increasing cancellation risk: none among top three. Factors reducing risk: numeric__rider_load, numeric__distance_km, numeric__order_value_inr.
 
@@ -268,7 +268,7 @@ log-odds margin with tolerance 1e-4 for all three orders.
 - reports/cancel_cv_results.csv
 - reports/cancel_threshold_sweep.csv
 
-Pipeline size: 0.062 MB
+Pipeline size: 0.059 MB
 
 The final pipeline begins with feature engineering,
 followed by preprocessing and the selected classifier.
