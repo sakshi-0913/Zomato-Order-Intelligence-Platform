@@ -84,7 +84,7 @@ Verification details:
 - Test rows: 2,392
 - Training cancellation share: 6.54%
 - Minimum required cancellation share: 5%
-- Cancellation threshold: 0.58
+- Cancellation threshold: 0.65
 - ETA predictions checked: 100
 - Cancellation predictions checked: 100
 
@@ -92,15 +92,17 @@ Final result: `ALL RELEASE GATES PASSED`.
 
 ### Controlled Failure Verification
 
-A negative test temporarily changed the ETA model path to a nonexistent model file.
+A deliberate negative test temporarily modified a copy of the training dataset so that all values of the `items` feature were constant.
 
-The data quality gate passed, but the model gate correctly blocked the release because the required model artifact was missing.
+The data quality gate correctly detected the constant feature and blocked the release.
+
+Observed error: `ETA: Constant features found: [0]`.
 
 Expected exit code: `1`.
 
-The test did not modify the actual model files.
+The original training dataset and model artifacts were preserved. The temporary corrupted dataset was cleaned up after the test.
 
-This verifies that the release process can block deployment when a required artifact is unavailable.
+This verifies that the release process can detect invalid input data and block deployment.
 
 ## 5. Structured Logging and Monitoring
 
@@ -109,7 +111,7 @@ Structured prediction logging and monitoring are implemented in:
 - `mlops/monitoring.py`
 - Application integration in `app/main.py`
 
-The API load test generated 200 requests.
+The API load test generated 200 requests using the ETA and cancellation-risk endpoints.
 
 ### Load Test Results
 
@@ -120,17 +122,26 @@ The API load test generated 200 requests.
 | Failed requests | 0 |
 | Predictions recorded | 200 |
 | Total errors | 0 |
-| Cancellation flagged share (last 100) | 0.21 |
+| Cancellation flagged share (last 100) | 0.40 |
 
-### Latency Results
+### Endpoint Latency Results
+
+| Endpoint | P50 | P95 | P99 |
+|---|---:|---:|---:|
+| ETA | 19.96 ms | 28.43 ms | 30.94 ms |
+| Cancellation risk | 21.15 ms | 28.91 ms | 31.36 ms |
+
+### Aggregate Internal Monitoring Latency
 
 | Metric | Latency |
 |---|---:|
-| P50 | 12.57 ms |
-| P95 | 14.54 ms |
-| P99 | 15.80 ms |
+| P50 | 17.17 ms |
+| P95 | 24.48 ms |
+| P99 | 26.94 ms |
 
 All 200 ETA and cancellation-risk API requests completed successfully.
+
+Endpoint latency measurements include client-side request overhead, while aggregate internal monitoring latency measures prediction processing recorded by the application.
 
 Unknown categorical values generated scikit-learn warnings and were encoded as all zeros by the trained encoder.
 
@@ -220,29 +231,29 @@ Supporting artifacts:
 
 Fairness evaluation was performed using the XGBoost cancellation-risk model on `data/test.csv`.
 
-Evaluation configuration:
+### Evaluation Configuration
 
 - Test orders: 2,392
-- Decision threshold: 0.58
-- Predicted cancellations: 440
+- Decision threshold: 0.65
+- Predicted cancellations: 311
 
 ### City-wise Results
 
 | City | Orders | Actual cancellations | Predicted cancellations | Selection rate | TPR | FPR | Precision |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Bengaluru | 518 | 33 | 97 | 0.1873 | 0.5758 | 0.1608 | 0.1959 |
-| Delhi | 450 | 25 | 65 | 0.1444 | 0.6000 | 0.1176 | 0.2308 |
-| Hyderabad | 426 | 29 | 75 | 0.1761 | 0.6552 | 0.1411 | 0.2533 |
-| Mumbai | 525 | 29 | 118 | 0.2248 | 0.6897 | 0.1976 | 0.1695 |
-| Pune | 473 | 41 | 85 | 0.1797 | 0.5122 | 0.1481 | 0.2471 |
+| Bengaluru | 518 | 33 | 68 | 0.131274 | 0.393939 | 0.113402 | 0.191176 |
+| Delhi | 450 | 25 | 44 | 0.097778 | 0.560000 | 0.070588 | 0.318182 |
+| Hyderabad | 426 | 29 | 54 | 0.126761 | 0.517241 | 0.098237 | 0.277778 |
+| Mumbai | 525 | 29 | 81 | 0.154286 | 0.655172 | 0.125000 | 0.234568 |
+| Pune | 473 | 41 | 64 | 0.135307 | 0.414634 | 0.108796 | 0.265625 |
 
 ### Group Fairness Metrics
 
 | Metric | Value |
 |---|---:|
-| Demographic parity difference | 0.0803 |
-| Equal opportunity difference | 0.1775 |
-| Selection ratio | 0.6427 |
+| Demographic parity difference | 0.0565 |
+| Equal opportunity difference | 0.2612 |
+| Selection ratio | 0.6337 |
 
 These metrics show differences in model outcomes across cities. They do not independently establish that the model is fair or unfair.
 
@@ -256,9 +267,9 @@ The number of actual cancellations ranges from 25 to 41 per city. Therefore, cit
 - Re-evaluate fairness metrics after retraining.
 - Keep human review available for high-risk decisions.
 
-A common threshold of 0.58 is retained across cities. City-specific thresholds could reduce some measured disparities but may create inconsistent decisions and change business costs.
+A common threshold of 0.65 is retained across cities. City-specific thresholds could reduce some measured disparities but may create inconsistent decisions and change business costs.
 
-Supporting files:
+### Supporting Files
 
 - `scripts/partE_fairness_evaluation.py`
 - `reports/partE_fairness_by_city.csv`
@@ -268,11 +279,101 @@ Supporting files:
 
 The cancellation-risk model is intended to support operations teams. It must not independently trigger order rejection or cancellation.
 
-The selected model is XGBoost, with a decision threshold of 0.58.
+The selected model is XGBoost, with a decision threshold of 0.65.
 
 False-negative cost: INR 120.
 
 False-positive cost: INR 15.
+
+### Risk Bands
+
+| Risk band | Probability | Orders | Operational action |
+|---|---|---:|---|
+| Low | Below 0.30 | 1,275 | Normal processing and routine monitoring |
+| Medium | 0.30 to below 0.65 | 806 | Additional operational checks; verify delivery and restaurant conditions |
+| High | 0.65 or above | 311 | Priority human review and proactive customer confirmation |
+
+The 0.30 boundary is an operational review boundary. The 0.65 boundary is the selected business-cost threshold determined using training out-of-fold probabilities in Part B.
+
+### Observed Test Results
+
+| Risk band | Orders | Actual cancellations | Predicted cancellations | False positives | False negatives |
+|---|---:|---:|---:|---:|---:|
+| Low | 1,275 | 27 | 0 | 0 | 27 |
+| Medium | 806 | 52 | 0 | 0 | 52 |
+| High | 311 | 78 | 311 | 233 | 0 |
+| Total | 2,392 | 157 | 311 | 233 | 79 |
+
+The high-risk group contains all 311 orders whose predicted cancellation probability meets or exceeds 0.65.
+
+The model identifies 78 actual cancellations in this group. The other 233 orders are false positives and should not be automatically cancelled.
+
+### Human Actions
+
+**Low Risk**
+- Continue normal order processing.
+- Do not interrupt customers based only on a low model score.
+- Continue standard operational monitoring.
+
+**Medium Risk**
+- Check restaurant preparation and rider availability.
+- Review unusual delivery distance or operational conditions.
+- Perform additional checks without automatically cancelling the order.
+
+**High Risk**
+- Send the order for priority human review.
+- Proactively confirm the order with the customer when appropriate.
+- Check restaurant and rider conditions.
+- Allow the human operator to decide the next action.
+- Do not automatically reject or cancel an order based only on the prediction.
+
+### Business Cost Analysis
+
+| Error type | Count | Cost per error | Total cost |
+|---|---:|---:|---:|
+| False positives | 233 | INR 15 | INR 3,495 |
+| False negatives | 79 | INR 120 | INR 9,480 |
+| Total | 312 | | INR 12,975 |
+
+Total test orders: 2,392.
+
+Business cost per 1,000 orders:
+
+INR 12,975 / 2,392 × 1,000 = INR 5,424.33.
+
+These results match the Part B selected-threshold test result.
+
+### Orders per 1,000
+
+| Risk band | Orders | Share of orders | Orders per 1,000 |
+|---|---:|---:|---:|
+| Low | 1,275 | 53.30% | 532.69 |
+| Medium | 806 | 33.70% | 336.96 |
+| High | 311 | 13.00% | 130.35 |
+| Total | 2,392 | 100% | 1,000 |
+
+These are observed test-set volumes, not guaranteed future operating rates.
+
+### Limitations
+
+1. Model probabilities are estimates, not guarantees that an order will be cancelled.
+2. False positives must not result in automatic order rejection.
+3. Human operators should have authority to override model recommendations.
+4. Risk bands should be monitored as operational volumes and data distributions change.
+5. Threshold changes should be evaluated against fairness metrics and business costs.
+6. Human-review capacity should be considered before deployment.
+
+The policy documents human decision-making requirements. A production operator dashboard and implemented override workflow have not been verified.
+
+## 9. Conclusion
+
+Part E packages the Zomato Order Intelligence Platform for API serving and documents its MLOps and responsible AI controls.
+
+The API checks, release gates, monitoring load test, drift experiment, fairness evaluation, privacy safeguards and human oversight policy provide verification evidence for the project.
+
+The selected cancellation threshold of 0.65 is consistent across Part B, the saved model configuration, fairness evaluation and human oversight policy.
+
+The platform is designed to support operational decisions rather than automatically reject or cancel orders. Further production validation, Docker testing and implementation of an operator override workflow remain deployment considerations.
 
 ### Risk Bands
 

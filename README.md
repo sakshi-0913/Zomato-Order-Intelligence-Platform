@@ -183,13 +183,44 @@ python -m scripts.partD_build_index
 python -m scripts.partD_triage
 ```
 
-### Part E: Responsible AI
+### Part E: Serving, MLOps and Responsible AI
+
+Run the fairness evaluation:
 
 ```powershell
 python -m scripts.partE_fairness_evaluation
 ```
 
-Refer to the corresponding Markdown reports in `reports/` for evaluation results and implementation details.
+Run the complete release-gate verification:
+
+```powershell
+python -m mlops.pipeline_gates
+```
+
+The release-gate script checks data quality, model performance, and prediction outputs. All three gates must pass before release.
+
+Run the API monitoring load test:
+
+```powershell
+python tests/monitoring_load_test.py
+```
+
+The test sends 200 requests (100 ETA and 100 cancellation-risk requests), verifies monitoring counters, and reports P50, P95 and P99 latency for each endpoint.
+
+Run the drift monitoring experiment:
+
+```powershell
+python -m mlops.run_drift_experiment
+```
+
+The experiment compares the training dataset against the original and deliberately shifted test datasets using the Kolmogorov-Smirnov (KS) test and Population Stability Index (PSI).
+
+Results are saved to:
+
+- `data/test_shifted.csv`
+- `reports/partE_drift_experiment_results.csv`
+
+The experiment verifies that deliberately introduced distance and weather distribution shifts can be detected.
 
 ### Start the API
 

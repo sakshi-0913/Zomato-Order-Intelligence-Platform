@@ -11,36 +11,38 @@ This policy defines three cancellation-risk bands and the corresponding operatio
 | Parameter | Value |
 |---|---:|
 | Selected model | XGBoost |
-| Decision threshold | 0.58 |
+| Decision threshold | 0.65 |
 | False-negative cost | INR 120 |
 | False-positive cost | INR 15 |
 | Evaluation dataset | data/test.csv |
 | Test orders | 2,392 |
 
-The selected threshold of 0.58 was determined using training out-of-fold probabilities in Part B.
+The selected threshold of 0.65 was determined using training out-of-fold probabilities in Part B.
 
 ## 3. Risk Bands and Human Actions
 
 | Risk band | Probability | Orders | Operational action |
 |---|---|---:|---|
-| Low | Below 0.30 | 1,269 | Normal processing and routine monitoring |
-| Medium | 0.30 to below 0.58 | 683 | Additional operational checks; verify delivery and restaurant conditions |
-| High | 0.58 or above | 440 | Priority human review and proactive customer confirmation |
+| Low | Below 0.30 | 1,275 | Normal processing and routine monitoring |
+| Medium | 0.30 to below 0.65 | 806 | Additional operational checks; verify delivery and restaurant conditions |
+| High | 0.65 or above | 311 | Priority human review and proactive customer confirmation |
 
 The 0.30 boundary is an operational review boundary selected from the Part B threshold sweep. It is not claimed to be an independently optimal threshold.
+
+The 0.65 boundary is the selected business-cost threshold used by the saved cancellation-risk model.
 
 ## 4. Observed Test Results by Risk Band
 
 | Risk band | Orders | Actual cancellations | Predicted cancellations | False positives | False negatives |
 |---|---:|---:|---:|---:|---:|
-| Low | 1,269 | 28 | 0 | 0 | 28 |
-| Medium | 683 | 35 | 0 | 0 | 35 |
-| High | 440 | 94 | 440 | 346 | 0 |
-| Total | 2,392 | 157 | 440 | 346 | 63 |
+| Low | 1,275 | 27 | 0 | 0 | 27 |
+| Medium | 806 | 52 | 0 | 0 | 52 |
+| High | 311 | 78 | 311 | 233 | 0 |
+| Total | 2,392 | 157 | 311 | 233 | 79 |
 
-The high-risk group contains all 440 orders whose predicted cancellation probability meets or exceeds 0.58.
+The high-risk group contains all 311 orders whose predicted cancellation probability meets or exceeds 0.65.
 
-The model identifies 94 actual cancellations in this group. The other 346 orders are false positives and should not be automatically cancelled.
+The model identifies 78 actual cancellations in this group. The other 233 orders are false positives and should not be automatically cancelled.
 
 ## 5. Human Oversight Actions
 
@@ -72,28 +74,28 @@ False-positive cost: INR 15.
 
 | Error type | Count | Cost per error | Total cost |
 |---|---:|---:|---:|
-| False positives | 346 | INR 15 | INR 5,190 |
-| False negatives | 63 | INR 120 | INR 7,560 |
-| Total | 409 | | INR 12,750 |
+| False positives | 233 | INR 15 | INR 3,495 |
+| False negatives | 79 | INR 120 | INR 9,480 |
+| Total | 312 | | INR 12,975 |
 
 Total test orders: 2,392.
 
 Business cost per 1,000 orders:
 
-INR 12,750 / 2,392 × 1,000 = INR 5,330.27.
+INR 12,975 / 2,392 × 1,000 = INR 5,424.33.
 
-This matches the Part B selected-threshold test result.
+These results match the Part B selected-threshold test result.
 
 ## 7. Orders per 1,000
 
 | Risk band | Orders | Share of orders | Orders per 1,000 |
 |---|---:|---:|---:|
-| Low | 1,269 | 53.05% | 530.69 |
-| Medium | 683 | 28.55% | 285.54 |
-| High | 440 | 18.39% | 183.78 |
+| Low | 1,275 | 53.30% | 532.69 |
+| Medium | 806 | 33.70% | 336.96 |
+| High | 311 | 13.00% | 130.35 |
 | Total | 2,392 | 100% | 1,000 |
 
-The high-risk band therefore represents approximately 184 orders per 1,000 that would enter the priority human-review workflow.
+The high-risk band therefore represents approximately 130 orders per 1,000 that would enter the priority human-review workflow.
 
 These are observed test-set volumes, not guaranteed future operating rates.
 

@@ -8,6 +8,15 @@
 | Step 3 - Convert data types | 12000 | 480 | 360 | 360 | 240 |
 | Step 4 - Remove impossible records | 11960 | 479 | 360 | 359 | 239 |
 
+
+## Outlier Detection
+
+| Dataset | Rows | Missing Cells | Outliers |
+|---|---:|---:|---:|
+| Training | 9568 | 1148 | 124 |
+| Testing | 2392 | 289 | 30 |
+
+
 ## Imputation
 
 | Dataset | Rows | Missing Cells After Imputation |

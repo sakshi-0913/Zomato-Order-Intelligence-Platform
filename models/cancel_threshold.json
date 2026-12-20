@@ -1,6 +1,6 @@
 {
-    "threshold": 0.65,
-    "model": "XGBoost",
+    "threshold": 0.1,
+    "model": "Logistic Regression",
     "false_negative_cost_inr": 120,
     "false_positive_cost_inr": 15
 }

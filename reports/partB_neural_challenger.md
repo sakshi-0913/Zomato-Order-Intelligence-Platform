@@ -5,14 +5,14 @@
 
 - Training samples: 9568
 - Test samples: 2392
-- Input features: 35
+- Input features: 30
 - Training-validation split: 80:20
 - Random seed: 42
 - Device: cpu
 
 ## 2. Neural Network Architecture
 
-Input layer: 35
+Input layer: 30
 
 - Linear(input_features, 64)
 - BatchNorm1d(64)
@@ -28,8 +28,8 @@ He/Kaiming initialization was used for all linear layers.
 
 | Method | Parameters |
 |---|---:|
-| Manual calculation | 4609 |
-| PyTorch calculation | 4609 |
+| Manual calculation | 4289 |
+| PyTorch calculation | 4289 |
 
 Assertion: PASSED
 
@@ -50,25 +50,31 @@ Assertion: PASSED
 
 |   Epoch |   Training_Loss |   Validation_PR_AUC |   Learning_Rate |
 |--------:|----------------:|--------------------:|----------------:|
-|       1 |        1.25433  |            0.180864 |         0.001   |
-|       2 |        1.13268  |            0.225357 |         0.001   |
-|       3 |        1.08596  |            0.244354 |         0.001   |
-|       4 |        1.04955  |            0.256676 |         0.001   |
-|       5 |        1.01784  |            0.261245 |         0.001   |
-|       6 |        0.986942 |            0.269649 |         0.001   |
-|       7 |        0.977079 |            0.279075 |         0.001   |
-|       8 |        0.958511 |            0.273662 |         0.001   |
-|       9 |        0.934676 |            0.274152 |         0.001   |
-|      10 |        0.925573 |            0.268457 |         0.001   |
-|      11 |        0.907546 |            0.275985 |         0.0005  |
-|      12 |        0.903686 |            0.277554 |         0.0005  |
-|      13 |        0.885512 |            0.273216 |         0.0005  |
-|      14 |        0.881699 |            0.271669 |         0.0005  |
-|      15 |        0.879972 |            0.267326 |         0.00025 |
+|       1 |        1.34805  |            0.121404 |         0.001   |
+|       2 |        1.18193  |            0.18767  |         0.001   |
+|       3 |        1.11523  |            0.217701 |         0.001   |
+|       4 |        1.08162  |            0.241251 |         0.001   |
+|       5 |        1.0478   |            0.258594 |         0.001   |
+|       6 |        1.02323  |            0.26542  |         0.001   |
+|       7 |        1.0108   |            0.269324 |         0.001   |
+|       8 |        0.996217 |            0.271345 |         0.001   |
+|       9 |        0.978713 |            0.275566 |         0.001   |
+|      10 |        0.958255 |            0.275132 |         0.001   |
+|      11 |        0.937499 |            0.276963 |         0.001   |
+|      12 |        0.94556  |            0.273378 |         0.001   |
+|      13 |        0.92698  |            0.278664 |         0.001   |
+|      14 |        0.91387  |            0.273571 |         0.001   |
+|      15 |        0.905699 |            0.271266 |         0.001   |
+|      16 |        0.895961 |            0.269333 |         0.001   |
+|      17 |        0.882423 |            0.265679 |         0.0005  |
+|      18 |        0.87054  |            0.263499 |         0.0005  |
+|      19 |        0.853843 |            0.262076 |         0.0005  |
+|      20 |        0.850488 |            0.258442 |         0.0005  |
+|      21 |        0.839802 |            0.25803  |         0.00025 |
 
-Best epoch: 7
+Best epoch: 13
 
-Best validation PR-AUC: 0.279075
+Best validation PR-AUC: 0.278664
 
 ## 6. Checkpoint Verification
 
@@ -79,9 +85,9 @@ Best validation PR-AUC: 0.279075
 
 ## 7. Threshold Selection
 
-Stage 2 threshold: 0.65
+Stage 2 threshold: 0.1
 
-Neural network validation threshold: 0.68
+Neural network validation threshold: 0.54
 
 The neural network threshold was selected using validation
 predictions only. The test set was not used for threshold tuning.
@@ -92,8 +98,8 @@ Both models were evaluated on the same untouched test set.
 
 | Model | PR-AUC | Recall | Precision | Cost INR/1000 |
 |---|---:|---:|---:|---:|
-| Stage 2 Best Model | 0.33359 | 0.49682 | 0.25080 | 5424.33 |
-| Neural Network | 0.30483 | 0.48408 | 0.25939 | 5424.33 |
+| Stage 2 Best Model | 0.33741 | 0.60510 | 0.21940 | 5229.93 |
+| Neural Network | 0.30142 | 0.65605 | 0.17253 | 5806.86 |
 
 ## 9. Recommendation
 
