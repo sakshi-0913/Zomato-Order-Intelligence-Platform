@@ -154,15 +154,58 @@ python -m scripts.partA_merge_analysis
 python -m scripts.partA_numpy_analysis
 ```
 
-### Parts B, C, D and E
+### Part B: Predictive Modelling
 
-Implementation and evaluation scripts for Parts B, C, D and E are available in the `scripts/`, `app/`, `guardrails/` and `mlops/` directories.
+Run the ETA and cancellation-risk model stages:
 
-Refer to the corresponding reports in the `reports/` directory for model performance, experiment results, evaluation metrics and implementation details.
+```powershell
+python -m scripts.partB_eta
+python -m scripts.eta_validation_grid
+python -m scripts.tune_eta
+python -m scripts.finalize_eta
+python -m scripts.build_eta_experiment_log
+python -m scripts.partB_cancle
+python -m scripts.partB_neural
+```
+
+### Part C: Customer Intelligence
+
+```powershell
+python -m scripts.partC_segmentation
+python -m scripts.partC_anomaly
+python -m scripts.partC_recommender
+```
+
+### Part D: Customer Support Assistant
+
+```powershell
+python -m scripts.partD_build_index
+python -m scripts.partD_triage
+```
+
+### Part E: Responsible AI
+
+```powershell
+python -m scripts.partE_fairness_evaluation
+```
+
+Refer to the corresponding Markdown reports in `reports/` for evaluation results and implementation details.
+
+### Start the API
+
+Run the following command from the project root:
+
+```powershell
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
+Open the API documentation at:
+
+`http://127.0.0.1:8001/docs`
 
 ### API Testing
 
-```bash
+```powershell
 python tests/api_checks.py
 ```
 
